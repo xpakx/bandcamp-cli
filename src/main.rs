@@ -1,26 +1,31 @@
 use std::{collections::HashMap, env};
 
+pub struct CmdContext {
+    pub args: HashMap<String, String>,
+    pub flags: HashMap<String, Option<String>>,
+}
+
 pub trait Handler {
-    fn call(self);
+    fn call(self, ctx: &CmdContext);
 }
 
 impl<F> Handler for F
 where
     F: Fn(),
 {
-    fn call(self) {
+    fn call(self, _ctx: &CmdContext) {
         (self)();
     }
 }
 
 
-fn run<H>(handler: H) where H: Handler {
-    handler.call();
+fn run<H>(handler: H, ctx: &CmdContext) where H: Handler {
+    handler.call(ctx);
 }
 
 macro_rules! register_routes {
     ($([$($seg:literal),*] => $function:ident),* $(,)?) => {
-        fn route_and_dispatch(path: &[&str]) -> bool {
+        fn route_and_dispatch(path: &[&str], ctx: &mut CmdContext) -> bool {
             $(
                 {
                     let expected_route = [$($seg),*];
@@ -41,7 +46,8 @@ macro_rules! register_routes {
                         }
                         
                         if matched {
-                            run($function);
+                            ctx.args.extend(captured_args);
+                            run($function, ctx);
                             return true;
                         }
                     }
@@ -73,7 +79,12 @@ fn main() {
     let path = path.as_slice();
     println!("{path:?}");
 
-    if !route_and_dispatch(&path) {
+    let mut ctx = CmdContext {
+        args: HashMap::new(),
+        flags: HashMap::new(),
+    };
+
+    if !route_and_dispatch(&path, &mut ctx) {
         println!("Route not found");
     }
 
