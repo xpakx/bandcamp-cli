@@ -5,11 +5,22 @@ pub struct CmdContext {
     pub flags: HashMap<String, Option<String>>,
 }
 
-pub trait Handler {
+pub trait FromContext: Sized {
+    fn extract(ctx: &CmdContext) -> Self;
+}
+
+pub struct Name(pub String);
+impl FromContext for Name {
+    fn extract(ctx: &CmdContext) -> Self {
+        Name(ctx.args.get(":name").cloned().unwrap_or_default())
+    }
+}
+
+pub trait Handler<Args> {
     fn call(self, ctx: &CmdContext);
 }
 
-impl<F> Handler for F
+impl<F> Handler<()> for F
 where
     F: Fn(),
 {
@@ -18,8 +29,21 @@ where
     }
 }
 
+impl<F, A> Handler<(A,)> for F
+where
+    F: Fn(A),
+    A: FromContext,
+{
+    fn call(self, ctx: &CmdContext) {
+        (self)(A::extract(ctx));
+    }
+}
 
-fn run<H>(handler: H, ctx: &CmdContext) where H: Handler {
+
+fn run<Args, H>(handler: H, ctx: &CmdContext) 
+    where 
+        H: Handler<Args>
+{
     handler.call(ctx);
 }
 
@@ -62,9 +86,14 @@ fn test_path() {
     println!("Test path");
 }
 
+fn test_path2(Name(name): Name) {
+    println!("{name} path");
+}
+
 
 register_routes! {
     ["test"] => test_path,
+    ["test2", ":name"] => test_path2,
 }
 
 fn main() {
