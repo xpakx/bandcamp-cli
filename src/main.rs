@@ -116,8 +116,10 @@ pub enum SearchResult {
     #[serde(rename = "a")]
     Album {
         id: u32,
+        band_id: u32,
         name: String,
         band_name: String,
+        item_url_path: String,
     },
     #[serde(other)]
     Other,
@@ -161,7 +163,6 @@ fn search_bandcamp_api(name: &str) -> Result<SearchResponse, Box<dyn Error>> {
 }
 
 fn search_album(Name(name): Name) {
-    println!("{name} path");
     match search_bandcamp_api(&name) {
         Ok(data) => {
             println!("Response has {} results", data.auto.results.len());
@@ -171,8 +172,8 @@ fn search_album(Name(name): Name) {
                     SearchResult::Band { id, name } => {
                         println!("Band ({id}): {name}");
                     }
-                    SearchResult::Album { id, name, band_name } => {
-                        println!("Album ({id}): {name} by {band_name}");
+                    SearchResult::Album { id, band_id, name, band_name, item_url_path } => {
+                        println!("Album ({id}): {name} by {band_name} ({band_id})\n{item_url_path}");
                     }
                     SearchResult::Other => {}
                }
