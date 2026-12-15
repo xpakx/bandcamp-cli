@@ -86,14 +86,14 @@ fn test_path() {
     println!("Test path");
 }
 
-fn test_path2(Name(name): Name) {
+fn search_album(Name(name): Name) {
     println!("{name} path");
 }
 
 
 register_routes! {
     ["test"] => test_path,
-    ["test2", ":name"] => test_path2,
+    ["album", ":name"] => search_album,
 }
 
 fn main() {
