@@ -1,4 +1,8 @@
+use core::option::Option::None;
 use std::{collections::HashMap, env};
+use reqwest::blocking::Client;
+use serde::{Deserialize, Serialize};
+use std::error::Error;
 
 pub struct CmdContext {
     pub args: HashMap<String, String>,
@@ -86,8 +90,56 @@ fn test_path() {
     println!("Test path");
 }
 
+
+#[derive(Serialize)]
+struct SearchRequest<'a> {
+    search_text: &'a str,
+    search_filter: &'a str,
+    full_page: bool,
+    fan_id: Option<&'a str>,
+}
+
+#[derive(Deserialize, Debug)]
+pub struct SearchTag {
+    pub count: u32,
+}
+
+#[derive(Deserialize, Debug)]
+pub struct SearchResponse {
+    pub tag: SearchTag,
+}
+
+fn search_bandcamp_api(name: &str) -> Result<SearchResponse, Box<dyn Error>> {
+    let client = Client::builder()
+        .user_agent("Mozilla/5.0")
+        .build()?;
+
+    let payload = SearchRequest{
+        search_text: name,
+        search_filter: "",
+        full_page: false,
+        fan_id: None,
+    };
+
+    let resp = client
+        .post("https://bandcamp.com/api/bcsearch_public_api/1/autocomplete_elastic")
+        .header("Referer", "https://bandcamp.com/")
+        .header("Origin", "https://bandcamp.com")
+        .json(&payload)
+        .send()?
+        .error_for_status()?
+        .json::<SearchResponse>()?;
+
+    Ok(resp)
+}
+
 fn search_album(Name(name): Name) {
     println!("{name} path");
+    match search_bandcamp_api(&name) {
+        Ok(data) => println!("Response has {} tags", data.tag.count),
+        Err(err) => eprintln!("Search failed for {name}: {err}"),
+    }
+
 }
 
 
