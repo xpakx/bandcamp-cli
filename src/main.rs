@@ -104,9 +104,36 @@ pub struct SearchTag {
     pub count: u32,
 }
 
+
+#[derive(Deserialize, Debug)]
+#[serde(tag = "type")]
+pub enum SearchResult {
+    #[serde(rename = "b")]
+    Band {
+        id: u32,
+        name: String,
+    },
+    #[serde(rename = "a")]
+    Album {
+        id: u32,
+        name: String,
+        band_name: String,
+    },
+    #[serde(other)]
+    Other,
+}
+
+#[derive(Deserialize, Debug)]
+pub struct SearchResults {
+    pub results: Vec<SearchResult>,
+    pub time_ms: u32,
+    pub stat_params_for_tag: String,
+}
+
 #[derive(Deserialize, Debug)]
 pub struct SearchResponse {
     pub tag: SearchTag,
+    pub auto: SearchResults,
 }
 
 fn search_bandcamp_api(name: &str) -> Result<SearchResponse, Box<dyn Error>> {
@@ -136,7 +163,21 @@ fn search_bandcamp_api(name: &str) -> Result<SearchResponse, Box<dyn Error>> {
 fn search_album(Name(name): Name) {
     println!("{name} path");
     match search_bandcamp_api(&name) {
-        Ok(data) => println!("Response has {} tags", data.tag.count),
+        Ok(data) => {
+            println!("Response has {} results", data.auto.results.len());
+
+            for item in data.auto.results {
+                match item {
+                    SearchResult::Band { id, name } => {
+                        println!("Band ({id}): {name}");
+                    }
+                    SearchResult::Album { id, name, band_name } => {
+                        println!("Album ({id}): {name} by {band_name}");
+                    }
+                    SearchResult::Other => {}
+               }
+            }
+        },
         Err(err) => eprintln!("Search failed for {name}: {err}"),
     }
 
