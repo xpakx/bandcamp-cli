@@ -109,13 +109,34 @@ fn search_album(Name(name): Name) {
         },
         Err(err) => eprintln!("Search failed for {name}: {err}"),
     }
+}
 
+
+fn get_album(Name(name): Name) {
+    match search_bandcamp_api(&name) {
+        Ok(data) => {
+            let first_album = data
+                .auto
+                .results
+                .into_iter()
+                .find(|item| matches!(item, SearchResult::Album { .. }));
+
+            match first_album {
+                Some(SearchResult::Album {id, band_id, name, band_name, item_url_path}) => {
+                    println!("Album ({id}): {name} by {band_name} ({band_id})\n{item_url_path}");
+                }
+                _ => println!("No album found for {name}"),
+            }
+        }
+        Err(err) => eprintln!("Search failed for {name}: {err}"),
+    }
 }
 
 
 register_routes! {
     ["test"] => test_path,
     ["album", ":name"] => search_album,
+    ["album", ":name", "get"] => get_album,
 }
 
 fn main() {
