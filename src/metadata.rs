@@ -1,5 +1,6 @@
 use reqwest::blocking::Client;
 use std::error::Error;
+use scraper::{Html, Selector};
 
 pub fn extract_album(url: &str) -> Result<(), Box<dyn Error>> {
    let client = Client::builder()
@@ -12,7 +13,25 @@ pub fn extract_album(url: &str) -> Result<(), Box<dyn Error>> {
         .error_for_status()?
         .text()?;
 
-    println!("{html}");
+    extract_head_json_ld(&html);
 
     Ok(())
+}
+
+
+fn extract_head_json_ld(html: &str) {
+    let document = Html::parse_document(html);
+
+    let selector = Selector::parse(r#"head > script[type="application/ld+json"]"#)
+        .expect("valid CSS selector");
+
+    let Some(element) = document.select(&selector).next() else {
+        return;
+    };
+
+    let raw_json: String = element.text().collect();
+    let trimmed = raw_json.trim();
+
+    println!("{trimmed}");
+
 }
