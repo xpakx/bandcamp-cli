@@ -1,7 +1,9 @@
 use std::{collections::HashMap, env};
 
 mod search;
+mod metadata;
 use search::{search_bandcamp_api, SearchResult};
+use metadata::extract_album;
 
 pub struct CmdContext {
     pub args: HashMap<String, String>,
@@ -124,6 +126,7 @@ fn get_album(Name(name): Name) {
             match first_album {
                 Some(SearchResult::Album {id, band_id, name, band_name, item_url_path}) => {
                     println!("Album ({id}): {name} by {band_name} ({band_id})\n{item_url_path}");
+                    _ = extract_album(&item_url_path);
                 }
                 _ => println!("No album found for {name}"),
             }
