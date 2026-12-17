@@ -5,6 +5,10 @@ use std::error::Error;
 
 use reqwest::blocking::Client;
 
+use lofty::config::WriteOptions;
+use lofty::prelude::*;
+use lofty::tag::{Tag, TagType};
+
 use crate::metadata::TrackData;
 
 
@@ -25,8 +29,20 @@ pub fn download_mp3(track: &TrackData, dir_name: &str) -> Result<(), Box<dyn Err
     let filename = format!("{num:02}. {name}.mp3");
 
     let out_path: PathBuf = PathBuf::from(dir_name).join(&filename);
-    let mut file = File::create(&out_path)?;
-    io::copy(&mut resp, &mut file)?;
+    {
+        let mut file = File::create(&out_path)?;
+        io::copy(&mut resp, &mut file)?;
+    }
+
+    let mut tag = Tag::new(TagType::Id3v2);
+    tag.set_title(track.title.clone());
+    tag.set_track(track.track_num as u32);
+
+    // TODO
+    // tag.set_artist();
+    // tag.set_album();
+
+    tag.save_to_path(&out_path, WriteOptions::default())?;
 
     println!("Saved: {}", out_path.display());
     Ok(())
