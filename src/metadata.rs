@@ -3,6 +3,8 @@ use std::{collections::HashMap, error::Error};
 use serde::Deserialize;
 use scraper::{Html, Selector};
 
+use crate::downloader::download_mp3;
+
 
 #[derive(Debug, Deserialize)]
 struct AlbumData {
@@ -20,19 +22,19 @@ struct AlbumData {
 
 
 #[derive(Debug, Deserialize)]
-struct TrackData {
-    id: u32,
-    track_id: u32,
-    track_num: u32,
-    title: String,
-    duration: f32,
-    file: HashMap<String, String>,
+pub struct TrackData {
+    pub id: u32,
+    pub track_id: u32,
+    pub track_num: u32,
+    pub title: String,
+    pub duration: f32,
+    pub file: HashMap<String, String>,
 }
 
 #[derive(Debug, Deserialize)]
-struct AlbumDataEmbed {
-    artist: String,
-    trackinfo: Vec<TrackData>,
+pub struct AlbumDataEmbed {
+    pub artist: String,
+    pub trackinfo: Vec<TrackData>,
 }
 
 
@@ -53,8 +55,9 @@ pub fn extract_album(url: &str) -> Result<(), Box<dyn Error>> {
     let album = extract_data_embed_json(&html)?;
     for track in album.unwrap().trackinfo {
         let num = track.track_num;
-        let name = track.title;
+        let name = &track.title;
         println!("{num:02}. {name}");
+        _ = download_mp3(&track);
     }
 
     Ok(())

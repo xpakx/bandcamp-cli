@@ -2,6 +2,7 @@ use std::{collections::HashMap, env};
 
 mod search;
 mod metadata;
+mod downloader;
 use search::{search_bandcamp_api, SearchResult};
 use metadata::extract_album;
 
