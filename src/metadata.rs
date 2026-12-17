@@ -20,8 +20,19 @@ struct AlbumData {
 
 
 #[derive(Debug, Deserialize)]
+struct TrackData {
+    id: u32,
+    track_id: u32,
+    track_num: u32,
+    title: String,
+    duration: f32,
+    file: HashMap<String, String>,
+}
+
+#[derive(Debug, Deserialize)]
 struct AlbumDataEmbed {
     artist: String,
+    trackinfo: Vec<TrackData>,
 }
 
 
@@ -40,7 +51,11 @@ pub fn extract_album(url: &str) -> Result<(), Box<dyn Error>> {
     println!("{album:?}");
 
     let album = extract_data_embed_json(&html)?;
-    println!("{album:?}");
+    for track in album.unwrap().trackinfo {
+        let num = track.track_num;
+        let name = track.title;
+        println!("{num:02}. {name}");
+    }
 
     Ok(())
 }
