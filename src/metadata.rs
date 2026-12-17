@@ -1,7 +1,8 @@
 use reqwest::blocking::Client;
-use std::{collections::HashMap, error::Error};
+use std::{collections::HashMap, error::Error, os::unix::fs::DirEntryExt};
 use serde::Deserialize;
 use scraper::{Html, Selector};
+use std::fs;
 
 use crate::downloader::download_mp3;
 
@@ -51,13 +52,20 @@ pub fn extract_album(url: &str) -> Result<(), Box<dyn Error>> {
 
     let album = extract_head_json_ld(&html)?;
     println!("{album:?}");
+    let album_name = &album.unwrap().name;
 
     let album = extract_data_embed_json(&html)?;
-    for track in album.unwrap().trackinfo {
+    let album = album.unwrap();
+    let artist = &album.artist;
+
+    let dir_name = format!("{artist} - {album_name}");
+    fs::create_dir(&dir_name)?;
+
+    for track in album.trackinfo {
         let num = track.track_num;
         let name = &track.title;
         println!("{num:02}. {name}");
-        _ = download_mp3(&track);
+        _ = download_mp3(&track, &dir_name);
     }
 
     Ok(())
