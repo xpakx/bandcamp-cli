@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+lofty = "0.26.0"
 reqwest = { version = "0.13.5", features = ["blocking", "json"] }
 scraper = "0.29.0"
 serde = { version = "1.0.230", features = ["derive"] }
