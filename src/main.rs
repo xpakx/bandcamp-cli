@@ -1,11 +1,14 @@
-use std::{collections::HashMap, env};
+use std::{collections::HashMap, env, path::Path};
 use url::Url;
 
 mod search;
 mod metadata;
 mod downloader;
+mod config;
 use search::{search_bandcamp_api, SearchResult};
 use metadata::extract_album;
+
+use crate::config::load_config;
 
 pub struct CmdContext {
     pub args: HashMap<String, String>,
@@ -160,6 +163,9 @@ register_routes! {
 
 fn main() {
     println!("CLI Tool");
+    let config = load_config(Path::new("config.json"));
+    println!("{config:?}");
+
     let argv: Vec<String> = env::args().collect();
     println!("{argv:?}");
 
