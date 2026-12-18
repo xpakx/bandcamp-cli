@@ -58,22 +58,21 @@ pub fn extract_album(url: &str) -> Result<(), Box<dyn Error>> {
         .error_for_status()?
         .text()?;
 
-    let album = extract_head_json_ld(&html)?;
-    println!("{album:?}");
-    let album_name = &album.unwrap().name;
+    // let album = extract_head_json_ld(&html)?;
 
     let album = extract_data_embed_json(&html)?;
     let album = album.unwrap();
+    let album_name = &album.current.title;
     let artist = &album.artist;
 
     let dir_name = format!("{artist} - {album_name}");
     fs::create_dir(&dir_name)?;
 
-    for track in album.trackinfo {
+    for track in &album.trackinfo {
         let num = track.track_num;
         let name = &track.title;
         println!("{num:02}. {name}");
-        _ = download_mp3(&track, &dir_name);
+        _ = download_mp3(&track, &album);
     }
 
     Ok(())

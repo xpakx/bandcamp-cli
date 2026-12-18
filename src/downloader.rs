@@ -9,11 +9,15 @@ use lofty::config::WriteOptions;
 use lofty::prelude::*;
 use lofty::tag::{Tag, TagType};
 
-use crate::metadata::TrackData;
+use crate::metadata::{AlbumDataEmbed, TrackData};
 
 
-pub fn download_mp3(track: &TrackData, dir_name: &str) -> Result<(), Box<dyn Error>> {
-   let client = Client::builder()
+pub fn download_mp3(track: &TrackData, album: &AlbumDataEmbed) -> Result<(), Box<dyn Error>> {
+
+    let artist = &album.artist;
+    let album_name = &album.current.title;
+    let dir_name = format!("{artist} - {album_name}");
+    let client = Client::builder()
         .user_agent("Mozilla/5.0")
         .build()?;
 
@@ -37,10 +41,8 @@ pub fn download_mp3(track: &TrackData, dir_name: &str) -> Result<(), Box<dyn Err
     let mut tag = Tag::new(TagType::Id3v2);
     tag.set_title(track.title.clone());
     tag.set_track(track.track_num as u32);
-
-    // TODO
-    // tag.set_artist();
-    // tag.set_album();
+    tag.set_artist(album.artist.clone());
+    tag.set_album(album.current.title.clone());
 
     tag.save_to_path(&out_path, WriteOptions::default())?;
 
