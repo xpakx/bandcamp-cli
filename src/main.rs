@@ -1,4 +1,5 @@
 use std::{collections::HashMap, env};
+use url::Url;
 
 mod search;
 mod metadata;
@@ -115,7 +116,21 @@ fn search_album(Name(name): Name) {
 }
 
 
+pub fn is_valid_http_url(input: &str) -> bool {
+    let Ok(url) = Url::parse(input.trim()) else {
+        return false;
+    };
+
+    matches!(url.scheme(), "http" | "https") && url.has_host()
+}
+
+
 fn get_album(Name(name): Name) {
+    if is_valid_http_url(&name) {
+        _ = extract_album(&name);
+        return
+    }
+
     match search_bandcamp_api(&name) {
         Ok(data) => {
             let first_album = data
