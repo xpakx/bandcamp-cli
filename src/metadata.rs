@@ -8,17 +8,17 @@ use crate::downloader::download_mp3;
 
 
 #[derive(Debug, Deserialize)]
-struct AlbumData {
+pub struct AlbumData {
     #[serde(rename = "@id")]
-    id: String,
-    name: String,
+    pub id: String,
+    pub name: String,
     #[serde(rename = "numTracks")]
-    num_tracks: u32,
-    image: String,
-    keywords: Vec<String>,
+    pub num_tracks: u32,
+    pub image: String,
+    pub keywords: Vec<String>,
     #[serde(rename = "datePublished")]
-    date_published: String,
-    description: String,
+    pub date_published: String,
+    pub description: String,
 }
 
 
@@ -32,10 +32,18 @@ pub struct TrackData {
     pub file: HashMap<String, String>,
 }
 
+
+#[derive(Debug, Deserialize)]
+pub struct CurrentDataEmbed {
+    pub title: String,
+    pub about: String,
+}
+
 #[derive(Debug, Deserialize)]
 pub struct AlbumDataEmbed {
     pub artist: String,
     pub trackinfo: Vec<TrackData>,
+    pub current: CurrentDataEmbed,
 }
 
 
