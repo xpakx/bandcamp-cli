@@ -49,3 +49,30 @@ pub fn download_mp3(track: &TrackData, album: &AlbumDataEmbed) -> Result<(), Box
     println!("Saved: {}", out_path.display());
     Ok(())
 }
+
+
+pub fn download_image(url: &String, album: &AlbumDataEmbed) -> Result<(), Box<dyn Error>> {
+
+    let artist = &album.artist;
+    let album_name = &album.current.title;
+    let dir_name = format!("{artist} - {album_name}");
+    let client = Client::builder()
+        .user_agent("Mozilla/5.0")
+        .build()?;
+
+    let mut resp = client
+        .get(url)
+        .send()?
+        .error_for_status()?;
+
+    let filename = format!("cover.png");
+
+    let out_path: PathBuf = PathBuf::from(dir_name).join(&filename);
+    {
+        let mut file = File::create(&out_path)?;
+        io::copy(&mut resp, &mut file)?;
+    }
+
+    println!("Saved: {}", out_path.display());
+    Ok(())
+}

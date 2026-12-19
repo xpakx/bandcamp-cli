@@ -4,7 +4,7 @@ use serde::Deserialize;
 use scraper::{Html, Selector};
 use std::fs;
 
-use crate::downloader::download_mp3;
+use crate::downloader::{download_image, download_mp3};
 
 
 #[derive(Debug, Deserialize)]
@@ -58,7 +58,6 @@ pub fn extract_album(url: &str) -> Result<(), Box<dyn Error>> {
         .error_for_status()?
         .text()?;
 
-    // let album = extract_head_json_ld(&html)?;
 
     let album = extract_data_embed_json(&html)?;
     let album = album.unwrap();
@@ -74,6 +73,10 @@ pub fn extract_album(url: &str) -> Result<(), Box<dyn Error>> {
         println!("{num:02}. {name}");
         _ = download_mp3(&track, &album);
     }
+
+    let album_data = extract_head_json_ld(&html)?;
+    let album_data = album_data.unwrap();
+    _ = download_image(&album_data.image, &album);
 
     Ok(())
 }
