@@ -3,10 +3,18 @@ use std::error::Error;
 use std::fs;
 use std::path::Path;
 
-#[derive(Debug, Deserialize)]
+use crate::FromContext;
+
+#[derive(Debug, Deserialize, Clone)]
 pub struct AppConfig {
     pub music_dir: String,
     pub debug: bool,
+}
+
+impl FromContext for AppConfig {
+    fn extract(ctx: &crate::CmdContext) -> Self {
+        ctx.config.clone()
+    }
 }
 
 pub fn load_config(path: &Path) -> Result<AppConfig, Box<dyn Error>> {
