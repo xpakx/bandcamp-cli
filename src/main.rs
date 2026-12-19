@@ -7,12 +7,14 @@ mod downloader;
 mod config;
 use search::{search_bandcamp_api, SearchResult};
 use metadata::extract_album;
+use config::AppConfig;
 
 use crate::config::load_config;
 
 pub struct CmdContext {
     pub args: HashMap<String, String>,
     pub flags: HashMap<String, Option<String>>,
+    pub config: AppConfig,
 }
 
 pub trait FromContext: Sized {
@@ -163,7 +165,10 @@ register_routes! {
 
 fn main() {
     println!("CLI Tool");
-    let config = load_config(Path::new("config.json"));
+    let config = match load_config(Path::new("config.json")) {
+        Ok(config) => config,
+        _ => AppConfig { music_dir: String::from("."), debug: false }
+    };
     println!("{config:?}");
 
     let argv: Vec<String> = env::args().collect();
@@ -179,6 +184,7 @@ fn main() {
     let mut ctx = CmdContext {
         args: HashMap::new(),
         flags: HashMap::new(),
+        config: config,
     };
 
     if !route_and_dispatch(&path, &mut ctx) {
