@@ -52,6 +52,18 @@ where
 }
 
 
+impl<F, A, B> Handler<(A, B)> for F
+where
+    F: Fn(A, B),
+    A: FromContext,
+    B: FromContext,
+{
+    fn call(self, ctx: &CmdContext) {
+        (self)(A::extract(ctx), B::extract(ctx));
+    }
+}
+
+
 fn run<Args, H>(handler: H, ctx: &CmdContext) 
     where 
         H: Handler<Args>
@@ -130,7 +142,7 @@ pub fn is_valid_http_url(input: &str) -> bool {
 }
 
 
-fn get_album(Name(name): Name) {
+fn get_album(Name(name): Name, config: AppConfig) {
     if is_valid_http_url(&name) {
         _ = extract_album(&name);
         return
@@ -154,6 +166,7 @@ fn get_album(Name(name): Name) {
         }
         Err(err) => eprintln!("Search failed for {name}: {err}"),
     }
+    println!("{config:?}");
 }
 
 
