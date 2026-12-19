@@ -144,7 +144,7 @@ pub fn is_valid_http_url(input: &str) -> bool {
 
 fn get_album(Name(name): Name, config: AppConfig) {
     if is_valid_http_url(&name) {
-        _ = extract_album(&name);
+        _ = extract_album(&name, &config.music_dir);
         return
     }
 
@@ -159,14 +159,13 @@ fn get_album(Name(name): Name, config: AppConfig) {
             match first_album {
                 Some(SearchResult::Album {id, band_id, name, band_name, item_url_path}) => {
                     println!("Album ({id}): {name} by {band_name} ({band_id})\n{item_url_path}");
-                    _ = extract_album(&item_url_path);
+                    _ = extract_album(&item_url_path, &config.music_dir);
                 }
                 _ => println!("No album found for {name}"),
             }
         }
         Err(err) => eprintln!("Search failed for {name}: {err}"),
     }
-    println!("{config:?}");
 }
 
 

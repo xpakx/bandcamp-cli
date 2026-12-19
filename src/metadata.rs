@@ -47,7 +47,7 @@ pub struct AlbumDataEmbed {
 }
 
 
-pub fn extract_album(url: &str) -> Result<(), Box<dyn Error>> {
+pub fn extract_album(url: &str, parent_dir: &str) -> Result<(), Box<dyn Error>> {
    let client = Client::builder()
         .user_agent("Mozilla/5.0")
         .build()?;
@@ -64,19 +64,19 @@ pub fn extract_album(url: &str) -> Result<(), Box<dyn Error>> {
     let album_name = &album.current.title;
     let artist = &album.artist;
 
-    let dir_name = format!("{artist} - {album_name}");
+    let dir_name = format!("{parent_dir}/{artist} - {album_name}");
     fs::create_dir(&dir_name)?;
 
     for track in &album.trackinfo {
         let num = track.track_num;
         let name = &track.title;
         println!("{num:02}. {name}");
-        _ = download_mp3(&track, &album);
+        _ = download_mp3(&track, &album, parent_dir);
     }
 
     let album_data = extract_head_json_ld(&html)?;
     let album_data = album_data.unwrap();
-    _ = download_image(&album_data.image, &album);
+    _ = download_image(&album_data.image, &album, parent_dir);
 
     Ok(())
 }

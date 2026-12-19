@@ -12,7 +12,7 @@ use lofty::tag::{Tag, TagType};
 use crate::metadata::{AlbumDataEmbed, TrackData};
 
 
-pub fn download_mp3(track: &TrackData, album: &AlbumDataEmbed) -> Result<(), Box<dyn Error>> {
+pub fn download_mp3(track: &TrackData, album: &AlbumDataEmbed, parent_dir: &str) -> Result<(), Box<dyn Error>> {
 
     let artist = &album.artist;
     let album_name = &album.current.title;
@@ -32,7 +32,7 @@ pub fn download_mp3(track: &TrackData, album: &AlbumDataEmbed) -> Result<(), Box
     let name = &track.title;
     let filename = format!("{num:02}. {name}.mp3");
 
-    let out_path: PathBuf = PathBuf::from(dir_name).join(&filename);
+    let out_path: PathBuf = PathBuf::from(parent_dir).join(dir_name).join(&filename);
     {
         let mut file = File::create(&out_path)?;
         io::copy(&mut resp, &mut file)?;
@@ -51,7 +51,7 @@ pub fn download_mp3(track: &TrackData, album: &AlbumDataEmbed) -> Result<(), Box
 }
 
 
-pub fn download_image(url: &String, album: &AlbumDataEmbed) -> Result<(), Box<dyn Error>> {
+pub fn download_image(url: &String, album: &AlbumDataEmbed, parent_dir: &str) -> Result<(), Box<dyn Error>> {
 
     let artist = &album.artist;
     let album_name = &album.current.title;
@@ -67,7 +67,7 @@ pub fn download_image(url: &String, album: &AlbumDataEmbed) -> Result<(), Box<dy
 
     let filename = format!("cover.png");
 
-    let out_path: PathBuf = PathBuf::from(dir_name).join(&filename);
+    let out_path: PathBuf = PathBuf::from(parent_dir).join(dir_name).join(&filename);
     {
         let mut file = File::create(&out_path)?;
         io::copy(&mut resp, &mut file)?;
