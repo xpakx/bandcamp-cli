@@ -51,7 +51,6 @@ where
     }
 }
 
-
 impl<F, A, B> Handler<(A, B)> for F
 where
     F: Fn(A, B),
@@ -60,6 +59,128 @@ where
 {
     fn call(self, ctx: &CmdContext) {
         (self)(A::extract(ctx), B::extract(ctx));
+    }
+}
+
+impl<F, A, B, C> Handler<(A, B, C)> for F
+where
+    F: Fn(A, B, C),
+    A: FromContext,
+    B: FromContext,
+    C: FromContext,
+{
+    fn call(self, ctx: &CmdContext) {
+        (self)(A::extract(ctx), B::extract(ctx), C::extract(ctx));
+    }
+}
+
+impl<F, A, B, C, D> Handler<(A, B, C, D)> for F
+where
+    F: Fn(A, B, C, D),
+    A: FromContext,
+    B: FromContext,
+    C: FromContext,
+    D: FromContext,
+{
+    fn call(self, ctx: &CmdContext) {
+        (self)(
+            A::extract(ctx),
+            B::extract(ctx),
+            C::extract(ctx),
+            D::extract(ctx)
+        );
+    }
+}
+
+impl<F, A, B, C, D, E> Handler<(A, B, C, D, E)> for F
+where
+    F: Fn(A, B, C, D, E),
+    A: FromContext,
+    B: FromContext,
+    C: FromContext,
+    D: FromContext,
+    E: FromContext,
+{
+    fn call(self, ctx: &CmdContext) {
+        (self)(
+            A::extract(ctx),
+            B::extract(ctx),
+            C::extract(ctx),
+            D::extract(ctx),
+            E::extract(ctx)
+        );
+    }
+}
+
+impl<F, A, B, C, D, E, G> Handler<(A, B, C, D, E, G)> for F
+where
+    F: Fn(A, B, C, D, E, G),
+    A: FromContext,
+    B: FromContext,
+    C: FromContext,
+    D: FromContext,
+    E: FromContext,
+    G: FromContext,
+{
+    fn call(self, ctx: &CmdContext) {
+        (self)(
+            A::extract(ctx),
+            B::extract(ctx),
+            C::extract(ctx),
+            D::extract(ctx),
+            E::extract(ctx),
+            G::extract(ctx)
+        );
+    }
+}
+
+impl<F, A, B, C, D, E, G, H> Handler<(A, B, C, D, E, G, H)> for F
+where
+    F: Fn(A, B, C, D, E, G, H),
+    A: FromContext,
+    B: FromContext,
+    C: FromContext,
+    D: FromContext,
+    E: FromContext,
+    G: FromContext,
+    H: FromContext,
+{
+    fn call(self, ctx: &CmdContext) {
+        (self)(
+            A::extract(ctx),
+            B::extract(ctx),
+            C::extract(ctx),
+            D::extract(ctx),
+            E::extract(ctx),
+            G::extract(ctx),
+            H::extract(ctx)
+        );
+    }
+}
+
+impl<F, A, B, C, D, E, G, H, I> Handler<(A, B, C, D, E, G, H, I)> for F
+where
+    F: Fn(A, B, C, D, E, G, H, I),
+    A: FromContext,
+    B: FromContext,
+    C: FromContext,
+    D: FromContext,
+    E: FromContext,
+    G: FromContext,
+    H: FromContext,
+    I: FromContext,
+{
+    fn call(self, ctx: &CmdContext) {
+        (self)(
+            A::extract(ctx),
+            B::extract(ctx),
+            C::extract(ctx),
+            D::extract(ctx),
+            E::extract(ctx),
+            G::extract(ctx),
+            H::extract(ctx),
+            I::extract(ctx)
+        );
     }
 }
 
