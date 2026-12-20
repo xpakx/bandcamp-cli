@@ -1,7 +1,8 @@
 use serde::Deserialize;
 use std::error::Error;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::env;
 
 use crate::FromContext;
 
@@ -31,7 +32,25 @@ impl FromContext for DebugFlag {
     }
 }
 
-pub fn load_config(path: &Path) -> Result<AppConfig, Box<dyn Error>> {
+fn xdg_config_path() -> Option<PathBuf> {
+    if let Ok(xdg) = env::var("XDG_CONFIG_HOME") {
+        if !xdg.is_empty() {
+            return Some(PathBuf::from(xdg).join("bandcamp/config.json"));
+        }
+    }
+    Option::None
+}
+
+pub fn load_config() -> Result<AppConfig, Box<dyn Error>> {
+    let local_path = Path::new("config.json");
+    let path = if local_path.exists() {
+        local_path.to_path_buf()
+    } else if let Some(xdg_path) = xdg_config_path() {
+        xdg_path
+    } else {
+        return Ok(AppConfig { music_dir: String::from("."), debug: false });
+    };
+
     let raw = fs::read_to_string(path)?;
     let config: AppConfig = serde_json::from_str(&raw)?;
     Ok(config)

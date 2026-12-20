@@ -99,7 +99,7 @@ register_routes! {
 
 fn main() {
     println!("CLI Tool");
-    let config = match load_config(Path::new("config.json")) {
+    let config = match load_config() {
         Ok(config) => config,
         _ => AppConfig { music_dir: String::from("."), debug: false }
     };
