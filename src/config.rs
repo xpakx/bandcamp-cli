@@ -38,7 +38,9 @@ fn xdg_config_path() -> Option<PathBuf> {
             return Some(PathBuf::from(xdg).join("bandcamp/config.json"));
         }
     }
-    Option::None
+    env::var("HOME")
+        .ok()
+        .map(|home| PathBuf::from(home).join(".config/bandcamp/config.json"))
 }
 
 pub fn load_config() -> Result<AppConfig, Box<dyn Error>> {
