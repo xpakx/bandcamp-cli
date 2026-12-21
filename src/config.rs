@@ -40,6 +40,7 @@ impl FromContext for MusicDir {
     }
 }
 
+#[allow(dead_code)]
 pub struct DebugFlag(pub bool);
 impl FromContext for DebugFlag {
     fn extract(ctx: &crate::CmdContext) -> Self {

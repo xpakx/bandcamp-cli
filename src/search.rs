@@ -12,6 +12,7 @@ struct SearchRequest<'a> {
 }
 
 #[derive(Deserialize, Debug)]
+#[allow(dead_code)]
 pub struct SearchTag {
     pub count: u32,
 }
@@ -38,6 +39,7 @@ pub enum SearchResult {
 }
 
 #[derive(Deserialize, Debug)]
+#[allow(dead_code)]
 pub struct SearchResults {
     pub results: Vec<SearchResult>,
     pub time_ms: u32,
@@ -45,6 +47,7 @@ pub struct SearchResults {
 }
 
 #[derive(Deserialize, Debug)]
+#[allow(dead_code)]
 pub struct SearchResponse {
     pub tag: SearchTag,
     pub auto: SearchResults,

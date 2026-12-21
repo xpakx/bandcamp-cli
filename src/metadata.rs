@@ -1,5 +1,5 @@
 use reqwest::blocking::Client;
-use std::{collections::HashMap, error::Error, os::unix::fs::DirEntryExt};
+use std::{collections::HashMap, error::Error};
 use serde::Deserialize;
 use scraper::{Html, Selector};
 use std::fs;
@@ -8,6 +8,7 @@ use crate::downloader::{download_image, download_mp3};
 
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 pub struct AlbumData {
     #[serde(rename = "@id")]
     pub id: String,
@@ -23,6 +24,7 @@ pub struct AlbumData {
 
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 pub struct TrackData {
     pub id: u32,
     pub track_id: u32,
@@ -34,6 +36,7 @@ pub struct TrackData {
 
 
 #[derive(Debug, Deserialize)]
+#[allow(dead_code)]
 pub struct CurrentDataEmbed {
     pub title: String,
     pub about: String,
