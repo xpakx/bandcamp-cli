@@ -11,7 +11,7 @@ use config::{AppConfig, load_config};
 
 use context::{CmdContext, FromContext, Handler};
 
-use commands::{search_album, get_album};
+use commands::{search_album, get_album, get_tracklist};
 
 
 fn test_path() {
@@ -31,6 +31,7 @@ register_routes! {
     ["test"] => test_path,
     ["album", ":name"] => search_album,
     ["album", ":name", "get"] => get_album,
+    ["album", ":name", "tracks"] => get_tracklist,
 }
 
 fn main() {

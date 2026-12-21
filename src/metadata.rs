@@ -50,6 +50,23 @@ pub struct AlbumDataEmbed {
 }
 
 
+pub fn get_album_data(url: &str) -> Result<Option<AlbumDataEmbed>, Box<dyn Error>> {
+   let client = Client::builder()
+        .user_agent("Mozilla/5.0")
+        .build()?;
+
+    let html = client
+        .get(url)
+        .send()?
+        .error_for_status()?
+        .text()?;
+
+
+    let album = extract_data_embed_json(&html)?;
+    Ok(album)
+}
+
+
 pub fn extract_album(url: &str, parent_dir: &str) -> Result<(), Box<dyn Error>> {
    let client = Client::builder()
         .user_agent("Mozilla/5.0")

@@ -1,6 +1,6 @@
 use url::Url;
 use crate::search::{search_bandcamp_api, SearchResult};
-use crate::metadata::extract_album;
+use crate::metadata::{extract_album, get_album_data};
 use crate::context::{CmdContext, FromContext};
 use crate::config::MusicDir;
 
@@ -66,4 +66,38 @@ pub fn get_album(Name(name): Name, MusicDir(music_dir): MusicDir) {
         }
         Err(err) => eprintln!("Search failed for {name}: {err}"),
     }
+}
+
+
+pub fn get_tracklist(Name(name): Name) {
+    let album = match is_valid_http_url(&name) {
+        true => get_album_data(&name),
+        false => match search_bandcamp_api(&name) {
+            Ok(data) => {
+                let first_album = data
+                    .auto
+                    .results
+                    .into_iter()
+                    .find(|item| matches!(item, SearchResult::Album { .. }));
+
+                match first_album {
+                    Some(SearchResult::Album {id, band_id, name, band_name, item_url_path}) => {
+                        get_album_data(&item_url_path)
+                    }
+                    _ => Ok(None)
+                }
+            }
+            Err(err) => Err(err)
+        }
+        
+    };
+
+    if let Ok(Some(album)) = album {
+        for track in &album.trackinfo {
+            let num = track.track_num;
+            let name = &track.title;
+            println!("{num:02}. {name}");
+        }
+    }
+
 }
