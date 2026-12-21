@@ -7,9 +7,24 @@ use std::env;
 use crate::FromContext;
 
 #[derive(Debug, Deserialize, Clone)]
+pub struct AppConfigJson {
+    pub music_dir: Option<String>,
+    pub debug: Option<bool>,
+}
+
+#[derive(Debug, Clone)]
 pub struct AppConfig {
     pub music_dir: String,
     pub debug: bool,
+}
+
+impl From<AppConfigJson> for AppConfig {
+    fn from(raw: AppConfigJson) -> Self {
+        Self {
+            music_dir: raw.music_dir.unwrap_or_else(|| ".".to_string()),
+            debug: raw.debug.unwrap_or(false),
+        }
+    }
 }
 
 impl FromContext for AppConfig {
@@ -54,6 +69,6 @@ pub fn load_config() -> Result<AppConfig, Box<dyn Error>> {
     };
 
     let raw = fs::read_to_string(path)?;
-    let config: AppConfig = serde_json::from_str(&raw)?;
-    Ok(config)
+    let config: AppConfigJson = serde_json::from_str(&raw)?;
+    Ok(AppConfig::from(config))
 }
