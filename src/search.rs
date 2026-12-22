@@ -2,6 +2,8 @@ use reqwest::blocking::Client;
 use serde::{Deserialize, Serialize};
 use std::error::Error;
 
+use crate::context::{CmdContext, FromContext};
+
 
 #[derive(Serialize)]
 struct SearchRequest<'a> {
@@ -81,11 +83,30 @@ pub fn search_bandcamp_api(name: &str) -> Result<SearchResponse, Box<dyn Error>>
 #[derive(Serialize)]
 #[serde(rename_all = "lowercase")]
 #[allow(dead_code)]
-enum ResultSlice {
+pub enum ResultSlice {
     Top,
     New,
     Rand,
 }
+
+impl FromContext for ResultSlice {
+    fn extract(ctx: &CmdContext) -> Self {
+        let flag = ctx.flags.get("--slice").cloned().unwrap_or_default();
+        match flag {
+            Some(value) => {
+                if value == "top" {
+                    return ResultSlice::Top
+                }
+                if value == "rand" {
+                    return ResultSlice::Rand
+                }
+                ResultSlice::New
+            }
+            _ => ResultSlice::New
+        }
+    }
+}
+
 
 #[derive(Serialize)]
 struct TagRequest<'a> {
