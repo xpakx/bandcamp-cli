@@ -79,6 +79,15 @@ pub fn search_bandcamp_api(name: &str) -> Result<SearchResponse, Box<dyn Error>>
 
 
 #[derive(Serialize)]
+#[serde(rename_all = "lowercase")]
+#[allow(dead_code)]
+enum ResultSlice {
+    Top,
+    New,
+    Rand,
+}
+
+#[derive(Serialize)]
 struct TagRequest<'a> {
     category_id: u32,
     cursor: &'a str,
@@ -86,13 +95,14 @@ struct TagRequest<'a> {
     geoname_id: u32,
     include_result_types: Vec<&'a str>,
     size: u32,
-    slice: &'a str,
+    slice: ResultSlice,
     tag_norm_names: Vec<&'a str>,
     time_facet_id: Option<&'a str>,
 }
 
 #[derive(Deserialize, Debug)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct TagResult {
     item_id: u32,
     title: String,
@@ -104,6 +114,7 @@ struct TagResult {
 
 #[derive(Deserialize, Debug)]
 #[serde(rename_all = "camelCase")]
+#[allow(dead_code)]
 struct TagResponse {
     results: Vec<TagResult>,
     result_count: u32,
@@ -125,7 +136,7 @@ pub fn search_bandcamp_tag(tag: &str) -> Result<(), Box<dyn Error>> {
         followed_bands: false,
         geoname_id: 0,
         size: 24,
-        slice: "top",
+        slice: ResultSlice::New,
         time_facet_id: None,
         tag_norm_names: vec![tag],
         include_result_types: vec!["a"],
