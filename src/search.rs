@@ -76,3 +76,50 @@ pub fn search_bandcamp_api(name: &str) -> Result<SearchResponse, Box<dyn Error>>
 
     Ok(resp)
 }
+
+
+#[derive(Serialize)]
+struct TagRequest<'a> {
+    category_id: u32,
+    cursor: &'a str,
+    followed_bands: bool,
+    geoname_id: u32,
+    include_result_types: Vec<&'a str>,
+    size: u32,
+    slice: &'a str,
+    tag_norm_names: Vec<&'a str>,
+    time_facet_id: Option<&'a str>,
+}
+
+pub fn search_bandcamp_tag(tag: &str) -> Result<(), Box<dyn Error>> {
+    let url = "https://bandcamp.com/api/discover/1/discover_web";
+    let client = Client::builder()
+        .user_agent("Mozilla/5.0")
+        .build()?;
+
+    let payload = TagRequest{
+        category_id: 0,
+        cursor: "*",
+        followed_bands: false,
+        geoname_id: 0,
+        size: 24,
+        slice: "top",
+        time_facet_id: None,
+        tag_norm_names: vec![tag],
+        include_result_types: vec!["a", "s"],
+    };
+
+
+    let resp = client
+        .post(url)
+        .header("Referer", "https://bandcamp.com/")
+        .header("Origin", "https://bandcamp.com")
+        .json(&payload)
+        .send()?
+        .error_for_status()?
+        .text()?;
+
+    println!("{resp}");
+
+    Ok(())
+}

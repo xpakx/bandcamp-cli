@@ -1,5 +1,5 @@
 use url::Url;
-use crate::search::{search_bandcamp_api, SearchResult};
+use crate::search::{SearchResult, search_bandcamp_api, search_bandcamp_tag};
 use crate::metadata::{extract_album, get_album_data};
 use crate::context::{CmdContext, FromContext};
 use crate::config::MusicDir;
@@ -100,4 +100,9 @@ pub fn get_tracklist(Name(name): Name) {
         }
     }
 
+}
+
+
+pub fn search_tag(Name(name): Name) {
+    _ = search_bandcamp_tag(&name);
 }
