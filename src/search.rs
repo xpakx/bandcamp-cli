@@ -91,6 +91,28 @@ struct TagRequest<'a> {
     time_facet_id: Option<&'a str>,
 }
 
+#[derive(Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
+struct TagResult {
+    item_id: u32,
+    title: String,
+    item_url: String,
+    band_name: String,
+    release_date: String,
+    track_count: u32,
+}
+
+#[derive(Deserialize, Debug)]
+#[serde(rename_all = "camelCase")]
+struct TagResponse {
+    results: Vec<TagResult>,
+    result_count: u32,
+    batch_result_count: u32,
+    discover_spec_id: u32,
+    is_following_discover_spec: Option<bool>,
+    cursor: String,
+}
+
 pub fn search_bandcamp_tag(tag: &str) -> Result<(), Box<dyn Error>> {
     let url = "https://bandcamp.com/api/discover/1/discover_web";
     let client = Client::builder()
@@ -106,7 +128,7 @@ pub fn search_bandcamp_tag(tag: &str) -> Result<(), Box<dyn Error>> {
         slice: "top",
         time_facet_id: None,
         tag_norm_names: vec![tag],
-        include_result_types: vec!["a", "s"],
+        include_result_types: vec!["a"],
     };
 
 
@@ -117,9 +139,11 @@ pub fn search_bandcamp_tag(tag: &str) -> Result<(), Box<dyn Error>> {
         .json(&payload)
         .send()?
         .error_for_status()?
-        .text()?;
+        .json::<TagResponse>()?;
 
-    println!("{resp}");
+    for album in resp.results {
+        println!("{} - {}", album.band_name, album.title);
+    }
 
     Ok(())
 }
