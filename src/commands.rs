@@ -11,6 +11,14 @@ impl FromContext for Name {
     }
 }
 
+pub struct DashedName(pub String);
+impl FromContext for DashedName {
+    fn extract(ctx: &CmdContext) -> Self {
+        let name = ctx.args.get(":name").cloned().unwrap_or_default();
+        DashedName(name.replace(' ', "-"))
+    }
+}
+
 pub fn search_album(Name(name): Name) {
     match search_bandcamp_api(&name) {
         Ok(data) => {
@@ -103,6 +111,6 @@ pub fn get_tracklist(Name(name): Name) {
 }
 
 
-pub fn search_tag(Name(name): Name) {
+pub fn search_tag(DashedName(name): DashedName) {
     _ = search_bandcamp_tag(&name);
 }
