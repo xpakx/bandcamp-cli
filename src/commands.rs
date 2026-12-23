@@ -1,5 +1,5 @@
 use url::Url;
-use crate::search::{SearchResult, search_bandcamp_api, search_bandcamp_tag};
+use crate::search::{SearchResult, get_bandcamp_collection, search_bandcamp_api, search_bandcamp_tag};
 use crate::metadata::{extract_album, get_album_data};
 use crate::context::{CmdContext, FromContext};
 use crate::config::MusicDir;
@@ -113,4 +113,18 @@ pub fn get_tracklist(Name(name): Name) {
 
 pub fn search_tag(DashedName(name): DashedName) {
     _ = search_bandcamp_tag(&name);
+}
+
+pub struct Id(pub u32);
+impl FromContext for Id {
+    fn extract(ctx: &CmdContext) -> Self {
+        let id = ctx.args.get(":id")
+            .and_then(|s| s.trim().parse::<u32>().ok())
+            .unwrap_or_default();
+        Id(id)
+    }
+}
+
+pub fn get_collection(Id(id): Id) {
+    _ = get_bandcamp_collection(id);
 }
