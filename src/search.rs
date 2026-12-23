@@ -189,15 +189,20 @@ struct CollectionRequest<'a> {
 
 
 #[derive(Deserialize, Debug)]
-#[allow(dead_code)]
-struct CollectionResult {
-    item_id: u32,
-    item_title: String,
-    item_url: String,
-    added: String,
-    band_name: String,
-    band_id: u32,
-    album_id: u32,
+#[serde(tag = "item_type")]
+pub enum CollectionResult {
+    #[serde(rename = "album")]
+    Album {
+        item_id: u32,
+        item_title: String,
+        item_url: String,
+        added: String,
+        band_name: String,
+        band_id: u32,
+        album_id: u32,
+    },
+    #[serde(other)]
+    Other,
 }
 
 #[derive(Deserialize, Debug)]
@@ -231,7 +236,10 @@ pub fn get_bandcamp_collection(fan_id: u32) -> Result<(), Box<dyn Error>> {
         .json::<CollectionResponse>()?;
 
     for album in resp.items {
-        println!("{} - {}", album.band_name, album.item_title);
+        match album {
+            CollectionResult::Album {band_name, item_title, ..} => println!("{} - {}", band_name, item_title),
+            _ => ()
+        }
     }
 
     Ok(())
