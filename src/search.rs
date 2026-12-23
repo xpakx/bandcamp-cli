@@ -247,6 +247,18 @@ pub fn get_bandcamp_collection(fan_id: u32) -> Result<(), Box<dyn Error>> {
 }
 
 
+#[derive(Debug, Deserialize)]
+#[allow(dead_code)]
+pub struct CollectionDetailsData {
+    pub last_token: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[allow(dead_code)]
+pub struct CollectionData {
+    pub collection_data: CollectionDetailsData,
+}
+
 pub fn extract_collection(username: &str) -> Result<(), Box<dyn Error>> {
     let url = format!("https://bandcamp.com/{username}");
    let client = Client::builder()
@@ -274,7 +286,10 @@ pub fn extract_collection(username: &str) -> Result<(), Box<dyn Error>> {
     else {
         return Ok(());
     };
-    println!("{raw_json:?}");
+    // println!("{raw_json:?}");
+
+    let data: CollectionData = serde_json::from_str(raw_json).unwrap();
+    println!("{data:?}");
 
 
     Ok(())
