@@ -11,7 +11,7 @@ use config::{AppConfig, load_config};
 
 use context::{CmdContext, FromContext, Handler};
 
-use commands::{search_album, get_album, get_tracklist, search_tag, get_collection};
+use commands::{search_album, get_album, get_tracklist, search_tag, get_collection, get_collection2};
 
 
 pub fn run<Args, H>(handler: H, ctx: &CmdContext) 
@@ -27,6 +27,7 @@ register_routes! {
     ["album", ":name", "tracks"] => get_tracklist,
     ["tag", ":name"] => search_tag,
     ["collection", ":id"] => get_collection,
+    ["collection2", ":name"] => get_collection2,
 }
 
 fn main() {

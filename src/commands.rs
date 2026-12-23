@@ -1,5 +1,5 @@
 use url::Url;
-use crate::search::{SearchResult, get_bandcamp_collection, search_bandcamp_api, search_bandcamp_tag};
+use crate::search::{SearchResult, extract_collection, get_bandcamp_collection, search_bandcamp_api, search_bandcamp_tag};
 use crate::metadata::{extract_album, get_album_data};
 use crate::context::{CmdContext, FromContext};
 use crate::config::MusicDir;
@@ -127,4 +127,9 @@ impl FromContext for Id {
 
 pub fn get_collection(Id(id): Id) {
     _ = get_bandcamp_collection(id);
+}
+
+
+pub fn get_collection2(Name(name): Name) {
+    _ = extract_collection(&name);
 }

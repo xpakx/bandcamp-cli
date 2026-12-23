@@ -1,6 +1,7 @@
 use reqwest::blocking::Client;
 use serde::{Deserialize, Serialize};
 use std::error::Error;
+use scraper::{Html, Selector};
 
 use crate::context::{CmdContext, FromContext};
 
@@ -241,6 +242,40 @@ pub fn get_bandcamp_collection(fan_id: u32) -> Result<(), Box<dyn Error>> {
             _ => ()
         }
     }
+
+    Ok(())
+}
+
+
+pub fn extract_collection(username: &str) -> Result<(), Box<dyn Error>> {
+    let url = format!("https://bandcamp.com/{username}");
+   let client = Client::builder()
+        .user_agent("Mozilla/5.0")
+        .build()?;
+
+    let html = client
+        .get(url)
+        .send()?
+        .error_for_status()?
+        .text()?;
+
+    let document = Html::parse_document(&html);
+    let selector = Selector::parse("#pagedata[data-blob]")
+        .expect("valid CSS selector");
+
+    let Some(element) = document.select(&selector).next() else {
+        return Ok(());
+    };
+
+    let Some(raw_json) = element
+        .attr("data-blob")
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    else {
+        return Ok(());
+    };
+    println!("{raw_json:?}");
+
 
     Ok(())
 }
