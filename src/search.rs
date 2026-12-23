@@ -179,3 +179,60 @@ pub fn search_bandcamp_tag(tag: &str) -> Result<(), Box<dyn Error>> {
 
     Ok(())
 }
+
+#[derive(Serialize)]
+struct CollectionRequest<'a> {
+    count: u32,
+    fan_id: u32,
+    older_than_token: Option<&'a str>,
+}
+
+
+#[derive(Deserialize, Debug)]
+#[allow(dead_code)]
+struct CollectionResult {
+    item_id: u32,
+    item_title: String,
+    item_url: String,
+    added: String,
+    band_name: String,
+    band_id: u32,
+    album_id: u32,
+}
+
+#[derive(Deserialize, Debug)]
+#[allow(dead_code)]
+struct CollectionResponse {
+    items: Vec<CollectionResult>,
+    more_available: bool,
+    last_token: Option<String>,
+}
+
+pub fn get_bandcamp_collection(fan_id: u32) -> Result<(), Box<dyn Error>> {
+    let url = "https://bandcamp.com/api/fancollection/1/collection_items";
+    let client = Client::builder()
+        .user_agent("Mozilla/5.0")
+        .build()?;
+
+    let payload = CollectionRequest{
+        count: 20,
+        fan_id: fan_id,
+        older_than_token: Some("1791669720:3257994375:a::") // TODO
+    };
+
+
+    let resp = client
+        .post(url)
+        .header("Referer", "https://bandcamp.com/")
+        .header("Origin", "https://bandcamp.com")
+        .json(&payload)
+        .send()?
+        .error_for_status()?
+        .json::<CollectionResponse>()?;
+
+    for album in resp.items {
+        println!("{} - {}", album.band_name, album.item_title);
+    }
+
+    Ok(())
+}
