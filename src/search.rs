@@ -310,11 +310,17 @@ pub fn extract_collection(username: &str) -> Result<(), Box<dyn Error>> {
     else {
         return Ok(());
     };
-    println!("{raw_json:?}");
+    // println!("{raw_json:?}");
 
     let data: CollectionData = serde_json::from_str(raw_json).unwrap();
-    println!("{data:?}");
+    // println!("{data:?}");
 
+    for album in data.item_cache.collection.values() {
+        match album {
+            CollectionSiteResult::Album {band_name, item_title, ..} => println!("{} - {}", band_name, item_title),
+            _ => ()
+        }
+    }
 
     Ok(())
 }
