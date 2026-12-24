@@ -31,22 +31,21 @@ register_routes! {
 }
 
 fn main() {
-    println!("CLI Tool");
     let config = match load_config() {
         Ok(config) => config,
         _ => AppConfig { music_dir: String::from("."), debug: false, credentials: None }
     };
-    println!("{config:?}");
+    if config.debug {println!("{config:?}");}
 
     let argv: Vec<String> = env::args().collect();
-    println!("{argv:?}");
+    if config.debug {println!("{argv:?}");}
 
     let path: Vec<&str> = argv[1..]
         .iter()
         .map(|s| s.as_ref())
         .collect();
     let path = path.as_slice();
-    println!("{path:?}");
+    if config.debug {println!("{path:?}");}
 
     let mut ctx = CmdContext {
         args: HashMap::new(),
