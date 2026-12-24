@@ -9,13 +9,22 @@ use crate::FromContext;
 #[derive(Debug, Deserialize, Clone)]
 pub struct AppConfigJson {
     pub music_dir: Option<String>,
+    pub username: Option<String>,
+    pub password: Option<String>,
     pub debug: Option<bool>,
+}
+
+#[derive(Debug, Clone)]
+pub struct Credentials {
+    pub username: String,
+    pub password: String,
 }
 
 #[derive(Debug, Clone)]
 pub struct AppConfig {
     pub music_dir: String,
     pub debug: bool,
+    pub credentials: Option<Credentials>,
 }
 
 impl From<AppConfigJson> for AppConfig {
@@ -23,6 +32,10 @@ impl From<AppConfigJson> for AppConfig {
         Self {
             music_dir: raw.music_dir.unwrap_or_else(|| ".".to_string()),
             debug: raw.debug.unwrap_or(false),
+            credentials: match (raw.username, raw.password) {
+                (Some(username), Some(password)) => Some(Credentials { username, password }),
+                _ => None
+            }
         }
     }
 }
@@ -66,7 +79,7 @@ pub fn load_config() -> Result<AppConfig, Box<dyn Error>> {
     } else if let Some(xdg_path) = xdg_config_path() {
         xdg_path
     } else {
-        return Ok(AppConfig { music_dir: String::from("."), debug: false });
+        return Ok(AppConfig { music_dir: String::from("."), debug: false, credentials: None });
     };
 
     let raw = fs::read_to_string(path)?;

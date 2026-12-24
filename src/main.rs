@@ -34,7 +34,7 @@ fn main() {
     println!("CLI Tool");
     let config = match load_config() {
         Ok(config) => config,
-        _ => AppConfig { music_dir: String::from("."), debug: false }
+        _ => AppConfig { music_dir: String::from("."), debug: false, credentials: None }
     };
     println!("{config:?}");
 
