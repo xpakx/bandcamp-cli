@@ -1,6 +1,6 @@
 use reqwest::blocking::Client;
 use serde::{Deserialize, Serialize};
-use std::error::Error;
+use std::{collections::HashMap, error::Error};
 use scraper::{Html, Selector};
 
 use crate::context::{CmdContext, FromContext};
@@ -253,10 +253,34 @@ pub struct CollectionDetailsData {
     pub last_token: String,
 }
 
+
+#[derive(Deserialize, Debug)]
+#[serde(tag = "item_type")]
+pub enum CollectionSiteResult {
+    #[serde(rename = "album")]
+    Album {
+        item_id: u32,
+        item_title: String,
+        item_url: String,
+        band_name: String,
+        band_id: u32,
+        album_id: u32,
+    },
+    #[serde(other)]
+    Other,
+}
+
+#[derive(Debug, Deserialize)]
+#[allow(dead_code)]
+pub struct CollectionTracklistData {
+    pub collection: HashMap<String, CollectionSiteResult>,
+}
+
 #[derive(Debug, Deserialize)]
 #[allow(dead_code)]
 pub struct CollectionData {
     pub collection_data: CollectionDetailsData,
+    pub item_cache: CollectionTracklistData,
 }
 
 pub fn extract_collection(username: &str) -> Result<(), Box<dyn Error>> {
@@ -286,7 +310,7 @@ pub fn extract_collection(username: &str) -> Result<(), Box<dyn Error>> {
     else {
         return Ok(());
     };
-    // println!("{raw_json:?}");
+    println!("{raw_json:?}");
 
     let data: CollectionData = serde_json::from_str(raw_json).unwrap();
     println!("{data:?}");
