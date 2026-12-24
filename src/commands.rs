@@ -89,7 +89,7 @@ pub fn get_tracklist(Name(name): Name) {
                     .find(|item| matches!(item, SearchResult::Album { .. }));
 
                 match first_album {
-                    Some(SearchResult::Album {id, band_id, name, band_name, item_url_path}) => {
+                    Some(SearchResult::Album {item_url_path, ..}) => {
                         get_album_data(&item_url_path)
                     }
                     _ => Ok(None)

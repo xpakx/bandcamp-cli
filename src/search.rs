@@ -191,6 +191,7 @@ struct CollectionRequest<'a> {
 
 #[derive(Deserialize, Debug)]
 #[serde(tag = "item_type")]
+#[allow(dead_code)]
 pub enum CollectionResult {
     #[serde(rename = "album")]
     Album {
@@ -256,6 +257,7 @@ pub struct CollectionDetailsData {
 
 #[derive(Deserialize, Debug)]
 #[serde(tag = "item_type")]
+#[allow(dead_code)]
 pub enum CollectionSiteResult {
     #[serde(rename = "album")]
     Album {
