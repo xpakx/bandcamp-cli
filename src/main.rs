@@ -24,12 +24,7 @@ register_routes! {
     ["collection2", ":name"] => get_collection2,
 }
 
-fn main() {
-    let config = match load_config() {
-        Ok(config) => config,
-        _ => AppConfig { music_dir: String::from("."), debug: false, credentials: None }
-    };
-
+fn prepare_debug(config: &AppConfig) {
     let level = if config.debug { "debug" } else { "info" };
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| {
     EnvFilter::new(format!("warn,{}={level}", env!("CARGO_CRATE_NAME")))
@@ -37,6 +32,14 @@ fn main() {
     tracing_subscriber::fmt()
         .with_env_filter(filter)
         .init();
+}
+
+fn main() {
+    let config = match load_config() {
+        Ok(config) => config,
+        _ => AppConfig { music_dir: String::from("."), debug: false, credentials: None }
+    };
+    prepare_debug(&config);
 
 
     debug!("{config:?}");
