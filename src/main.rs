@@ -1,4 +1,6 @@
 use std::{collections::HashMap, env};
+use tracing::{debug, info};
+use tracing_subscriber::EnvFilter;
 
 mod search;
 mod metadata;
@@ -35,17 +37,27 @@ fn main() {
         Ok(config) => config,
         _ => AppConfig { music_dir: String::from("."), debug: false, credentials: None }
     };
-    if config.debug {println!("{config:?}");}
+
+    let level = if config.debug { "debug" } else { "info" };
+    let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| {
+    EnvFilter::new(format!("warn,{}={level}", env!("CARGO_CRATE_NAME")))
+});
+    tracing_subscriber::fmt()
+        .with_env_filter(filter)
+        .init();
+
+
+    debug!("{config:?}");
 
     let argv: Vec<String> = env::args().collect();
-    if config.debug {println!("{argv:?}");}
+    debug!("{argv:?}");
 
     let path: Vec<&str> = argv[1..]
         .iter()
         .map(|s| s.as_ref())
         .collect();
     let path = path.as_slice();
-    if config.debug {println!("{path:?}");}
+    debug!("{path:?}");
 
     let mut ctx = CmdContext {
         args: HashMap::new(),
