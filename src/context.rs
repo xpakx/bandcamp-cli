@@ -170,6 +170,13 @@ where
     }
 }
 
+pub fn run<Args, H>(handler: H, ctx: &CmdContext) 
+    where 
+        H: Handler<Args>
+{
+    handler.call(ctx);
+}
+
 #[macro_export]
 macro_rules! register_routes {
     ($([$($seg:literal),*] => $function:ident),* $(,)?) => {
@@ -195,7 +202,7 @@ macro_rules! register_routes {
                         
                         if matched {
                             ctx.args.extend(captured_args);
-                            run($function, ctx);
+                            $crate::context::run($function, ctx);
                             return true;
                         }
                     }

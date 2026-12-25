@@ -15,12 +15,14 @@ pub struct AppConfigJson {
 }
 
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub struct Credentials {
     pub username: String,
     pub password: String,
 }
 
 #[derive(Debug, Clone)]
+#[allow(dead_code)]
 pub struct AppConfig {
     pub music_dir: String,
     pub debug: bool,
