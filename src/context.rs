@@ -18,157 +18,30 @@ pub trait Handler<Args> {
     fn call(self, ctx: &CmdContext);
 }
 
-impl<F> Handler<()> for F
-where
-    F: Fn(),
-{
-    fn call(self, _ctx: &CmdContext) {
-        (self)();
-    }
+macro_rules! impl_handler {
+    ($($ty:ident),*) => {
+        impl<Func, $($ty),*> Handler<($($ty,)*)> for Func
+        where
+            Func: Fn($($ty),*),
+            $($ty: FromContext),*
+        {
+            fn call(self, ctx: &CmdContext) {
+                let _ = ctx;
+                (self)($($ty::extract(ctx)),*);
+            }
+        }
+    };
 }
 
-impl<F, A> Handler<(A,)> for F
-where
-    F: Fn(A),
-    A: FromContext,
-{
-    fn call(self, ctx: &CmdContext) {
-        (self)(A::extract(ctx));
-    }
-}
-
-impl<F, A, B> Handler<(A, B)> for F
-where
-    F: Fn(A, B),
-    A: FromContext,
-    B: FromContext,
-{
-    fn call(self, ctx: &CmdContext) {
-        (self)(A::extract(ctx), B::extract(ctx));
-    }
-}
-
-impl<F, A, B, C> Handler<(A, B, C)> for F
-where
-    F: Fn(A, B, C),
-    A: FromContext,
-    B: FromContext,
-    C: FromContext,
-{
-    fn call(self, ctx: &CmdContext) {
-        (self)(A::extract(ctx), B::extract(ctx), C::extract(ctx));
-    }
-}
-
-impl<F, A, B, C, D> Handler<(A, B, C, D)> for F
-where
-    F: Fn(A, B, C, D),
-    A: FromContext,
-    B: FromContext,
-    C: FromContext,
-    D: FromContext,
-{
-    fn call(self, ctx: &CmdContext) {
-        (self)(
-            A::extract(ctx),
-            B::extract(ctx),
-            C::extract(ctx),
-            D::extract(ctx)
-        );
-    }
-}
-
-impl<F, A, B, C, D, E> Handler<(A, B, C, D, E)> for F
-where
-    F: Fn(A, B, C, D, E),
-    A: FromContext,
-    B: FromContext,
-    C: FromContext,
-    D: FromContext,
-    E: FromContext,
-{
-    fn call(self, ctx: &CmdContext) {
-        (self)(
-            A::extract(ctx),
-            B::extract(ctx),
-            C::extract(ctx),
-            D::extract(ctx),
-            E::extract(ctx)
-        );
-    }
-}
-
-impl<F, A, B, C, D, E, G> Handler<(A, B, C, D, E, G)> for F
-where
-    F: Fn(A, B, C, D, E, G),
-    A: FromContext,
-    B: FromContext,
-    C: FromContext,
-    D: FromContext,
-    E: FromContext,
-    G: FromContext,
-{
-    fn call(self, ctx: &CmdContext) {
-        (self)(
-            A::extract(ctx),
-            B::extract(ctx),
-            C::extract(ctx),
-            D::extract(ctx),
-            E::extract(ctx),
-            G::extract(ctx)
-        );
-    }
-}
-
-impl<F, A, B, C, D, E, G, H> Handler<(A, B, C, D, E, G, H)> for F
-where
-    F: Fn(A, B, C, D, E, G, H),
-    A: FromContext,
-    B: FromContext,
-    C: FromContext,
-    D: FromContext,
-    E: FromContext,
-    G: FromContext,
-    H: FromContext,
-{
-    fn call(self, ctx: &CmdContext) {
-        (self)(
-            A::extract(ctx),
-            B::extract(ctx),
-            C::extract(ctx),
-            D::extract(ctx),
-            E::extract(ctx),
-            G::extract(ctx),
-            H::extract(ctx)
-        );
-    }
-}
-
-impl<F, A, B, C, D, E, G, H, I> Handler<(A, B, C, D, E, G, H, I)> for F
-where
-    F: Fn(A, B, C, D, E, G, H, I),
-    A: FromContext,
-    B: FromContext,
-    C: FromContext,
-    D: FromContext,
-    E: FromContext,
-    G: FromContext,
-    H: FromContext,
-    I: FromContext,
-{
-    fn call(self, ctx: &CmdContext) {
-        (self)(
-            A::extract(ctx),
-            B::extract(ctx),
-            C::extract(ctx),
-            D::extract(ctx),
-            E::extract(ctx),
-            G::extract(ctx),
-            H::extract(ctx),
-            I::extract(ctx)
-        );
-    }
-}
+impl_handler!();
+impl_handler!(A);
+impl_handler!(A, B);
+impl_handler!(A, B, C);
+impl_handler!(A, B, C, D);
+impl_handler!(A, B, C, D, E);
+impl_handler!(A, B, C, D, E, F);
+impl_handler!(A, B, C, D, E, F, G);
+impl_handler!(A, B, C, D, E, F, G, H);
 
 pub fn run<Args, H>(handler: H, ctx: &CmdContext) 
     where 
