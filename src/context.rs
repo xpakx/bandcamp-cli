@@ -83,3 +83,18 @@ macro_rules! register_routes {
         }
     };
 }
+
+#[macro_export]
+macro_rules! define_args {
+    ($($vis:vis $name:ident => $key:expr;)+) => {
+        $(
+            $vis struct $name(pub String);
+
+            impl<C> FromContext<C> for $name {
+                fn extract(ctx: &CmdContext<C>) -> Self {
+                    Self(ctx.args.get($key).cloned().unwrap_or_default())
+                }
+            }
+        )+
+    };
+}
