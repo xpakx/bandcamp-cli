@@ -43,30 +43,34 @@ fn prepare_debug(config: &AppConfig) {
         .init();
 }
 
+fn generate_context(config: AppConfig) -> CmdContext<MyContext> {
+    let argv: Vec<String> = env::args().collect();
+    debug!("{argv:?}");
+
+    CmdContext {
+        args: HashMap::new(),
+        flags: HashMap::new(),
+        state: MyContext {
+            config: config
+        }
+    }
+}
+
 fn main() {
     let config = load_config();
     prepare_debug(&config);
 
 
     debug!("{config:?}");
+    let mut ctx = generate_context(config);
 
     let argv: Vec<String> = env::args().collect();
-    debug!("{argv:?}");
-
     let path: Vec<&str> = argv[1..]
         .iter()
         .map(|s| s.as_ref())
         .collect();
     let path = path.as_slice();
     debug!("{path:?}");
-
-    let mut ctx = CmdContext {
-        args: HashMap::new(),
-        flags: HashMap::new(),
-        state: MyContext {
-            config: config
-        }
-    };
 
     if !route_and_dispatch(&path, &mut ctx) {
         println!("Route not found");
