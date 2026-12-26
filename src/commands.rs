@@ -1,16 +1,9 @@
 use url::Url;
-use crate::MyContext;
+use crate::{MyContext, Name};
 use crate::search::{SearchResult, extract_collection, get_bandcamp_collection, search_bandcamp_api, search_bandcamp_tag};
 use crate::metadata::{extract_album, get_album_data};
 use crate::context::{CmdContext, FromContext};
 use crate::config::MusicDir;
-
-pub struct Name(pub String);
-impl FromContext<MyContext> for Name {
-    fn extract(ctx: &CmdContext<MyContext>) -> Self {
-        Name(ctx.args.get(":name").cloned().unwrap_or_default())
-    }
-}
 
 pub struct DashedName(pub String);
 impl FromContext<MyContext> for DashedName {

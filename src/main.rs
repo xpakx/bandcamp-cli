@@ -29,6 +29,10 @@ register_routes!{ MyContext => {
     ["collection2", ":name"] => get_collection2,
 }}
 
+define_args! {
+    pub Name => ":name";
+}
+
 fn prepare_debug(config: &AppConfig) {
     let level = if config.debug { "debug" } else { "info" };
     let filter = EnvFilter::try_from_default_env().unwrap_or_else(|_| {
