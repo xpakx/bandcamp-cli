@@ -1,5 +1,4 @@
 use serde::Deserialize;
-use std::error::Error;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::env;
@@ -74,17 +73,21 @@ fn xdg_config_path() -> Option<PathBuf> {
         .map(|home| PathBuf::from(home).join(".config/bandcamp/config.json"))
 }
 
-pub fn load_config() -> Result<AppConfig, Box<dyn Error>> {
+pub fn load_config() -> AppConfig {
     let local_path = Path::new("config.json");
     let path = if local_path.exists() {
         local_path.to_path_buf()
     } else if let Some(xdg_path) = xdg_config_path() {
         xdg_path
     } else {
-        return Ok(AppConfig { music_dir: String::from("."), debug: false, credentials: None });
+        return AppConfig { music_dir: String::from("."), debug: false, credentials: None };
     };
 
-    let raw = fs::read_to_string(path)?;
-    let config: AppConfigJson = serde_json::from_str(&raw)?;
-    Ok(AppConfig::from(config))
+    let Ok(raw) = fs::read_to_string(path) else {
+        return AppConfig { music_dir: String::from("."), debug: false, credentials: None };
+    };
+    let Ok(config) = serde_json::from_str::<AppConfigJson>(&raw) else {
+        return AppConfig { music_dir: String::from("."), debug: false, credentials: None };
+    };
+    AppConfig::from(config)
 }

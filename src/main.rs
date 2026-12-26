@@ -40,10 +40,7 @@ fn prepare_debug(config: &AppConfig) {
 }
 
 fn main() {
-    let config = match load_config() {
-        Ok(config) => config,
-        _ => AppConfig { music_dir: String::from("."), debug: false, credentials: None }
-    };
+    let config = load_config();
     prepare_debug(&config);
 
 
