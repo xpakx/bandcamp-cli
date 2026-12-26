@@ -4,7 +4,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::env;
 
-use crate::FromContext;
+use crate::{FromContext, MyContext};
 
 #[derive(Debug, Deserialize, Clone)]
 pub struct AppConfigJson {
@@ -42,24 +42,24 @@ impl From<AppConfigJson> for AppConfig {
     }
 }
 
-impl FromContext for AppConfig {
-    fn extract(ctx: &crate::CmdContext) -> Self {
-        ctx.config.clone()
+impl FromContext<MyContext> for AppConfig {
+    fn extract(ctx: &crate::CmdContext<MyContext>) -> Self {
+        ctx.state.config.clone()
     }
 }
 
 pub struct MusicDir(pub String);
-impl FromContext for MusicDir {
-    fn extract(ctx: &crate::CmdContext) -> Self {
-        MusicDir(ctx.config.music_dir.clone())
+impl FromContext<MyContext> for MusicDir {
+    fn extract(ctx: &crate::CmdContext<MyContext>) -> Self {
+        MusicDir(ctx.state.config.music_dir.clone())
     }
 }
 
 #[allow(dead_code)]
 pub struct DebugFlag(pub bool);
-impl FromContext for DebugFlag {
-    fn extract(ctx: &crate::CmdContext) -> Self {
-        DebugFlag(ctx.config.debug)
+impl FromContext<MyContext> for DebugFlag {
+    fn extract(ctx: &crate::CmdContext<MyContext>) -> Self {
+        DebugFlag(ctx.state.config.debug)
     }
 }
 

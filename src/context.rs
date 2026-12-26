@@ -1,31 +1,29 @@
 use std::collections::HashMap;
 
-use crate::config::AppConfig;
 
 
-
-pub struct CmdContext {
+pub struct CmdContext<S = ()> {
     pub args: HashMap<String, String>,
     pub flags: HashMap<String, Option<String>>,
-    pub config: AppConfig,
+    pub state: S,
 }
 
-pub trait FromContext: Sized {
-    fn extract(ctx: &CmdContext) -> Self;
+pub trait FromContext<S>: Sized {
+    fn extract(ctx: &CmdContext<S>) -> Self;
 }
 
-pub trait Handler<Args> {
-    fn call(self, ctx: &CmdContext);
+pub trait Handler<Args, S> {
+    fn call(self, ctx: &CmdContext<S>);
 }
 
 macro_rules! impl_handler {
     ($($ty:ident),*) => {
-        impl<Func, $($ty),*> Handler<($($ty,)*)> for Func
+        impl<Func, S, $($ty),*> Handler<($($ty,)*), S> for Func
         where
             Func: Fn($($ty),*),
-            $($ty: FromContext),*
+            $($ty: FromContext<S>),*
         {
-            fn call(self, ctx: &CmdContext) {
+            fn call(self, ctx: &CmdContext<S>) {
                 let _ = ctx;
                 (self)($($ty::extract(ctx)),*);
             }
@@ -43,17 +41,17 @@ impl_handler!(A, B, C, D, E, F);
 impl_handler!(A, B, C, D, E, F, G);
 impl_handler!(A, B, C, D, E, F, G, H);
 
-pub fn run<Args, H>(handler: H, ctx: &CmdContext) 
+pub fn run<Args, S, H>(handler: H, ctx: &CmdContext<S>) 
     where 
-        H: Handler<Args>
+        H: Handler<Args, S>
 {
     handler.call(ctx);
 }
 
 #[macro_export]
 macro_rules! register_routes {
-    ($([$($seg:literal),*] => $function:ident),* $(,)?) => {
-        fn route_and_dispatch(path: &[&str], ctx: &mut CmdContext) -> bool {
+    ($ctx_ty:ty => {$([$($seg:literal),*] => $function:ident),* $(,)?}) => {
+        fn route_and_dispatch(path: &[&str], ctx: &mut CmdContext<$ctx_ty>) -> bool {
             $(
                 {
                     let expected_route = [$($seg),*];

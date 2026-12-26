@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, error::Error};
 use scraper::{Html, Selector};
 
-use crate::context::{CmdContext, FromContext};
+use crate::{MyContext, context::{CmdContext, FromContext}};
 
 
 #[derive(Serialize)]
@@ -90,8 +90,8 @@ pub enum ResultSlice {
     Rand,
 }
 
-impl FromContext for ResultSlice {
-    fn extract(ctx: &CmdContext) -> Self {
+impl FromContext<MyContext> for ResultSlice {
+    fn extract(ctx: &CmdContext<MyContext>) -> Self {
         let flag = ctx.flags.get("--slice").cloned().unwrap_or_default();
         match flag {
             Some(value) => {

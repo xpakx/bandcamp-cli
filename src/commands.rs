@@ -1,19 +1,20 @@
 use url::Url;
+use crate::MyContext;
 use crate::search::{SearchResult, extract_collection, get_bandcamp_collection, search_bandcamp_api, search_bandcamp_tag};
 use crate::metadata::{extract_album, get_album_data};
 use crate::context::{CmdContext, FromContext};
 use crate::config::MusicDir;
 
 pub struct Name(pub String);
-impl FromContext for Name {
-    fn extract(ctx: &CmdContext) -> Self {
+impl FromContext<MyContext> for Name {
+    fn extract(ctx: &CmdContext<MyContext>) -> Self {
         Name(ctx.args.get(":name").cloned().unwrap_or_default())
     }
 }
 
 pub struct DashedName(pub String);
-impl FromContext for DashedName {
-    fn extract(ctx: &CmdContext) -> Self {
+impl FromContext<MyContext> for DashedName {
+    fn extract(ctx: &CmdContext<MyContext>) -> Self {
         let name = ctx.args.get(":name").cloned().unwrap_or_default();
         DashedName(name.replace(' ', "-"))
     }
@@ -116,8 +117,8 @@ pub fn search_tag(DashedName(name): DashedName) {
 }
 
 pub struct Id(pub u32);
-impl FromContext for Id {
-    fn extract(ctx: &CmdContext) -> Self {
+impl FromContext<MyContext> for Id {
+    fn extract(ctx: &CmdContext<MyContext>) -> Self {
         let id = ctx.args.get(":id")
             .and_then(|s| s.trim().parse::<u32>().ok())
             .unwrap_or_default();

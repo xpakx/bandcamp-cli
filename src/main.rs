@@ -15,14 +15,19 @@ use context::{CmdContext, FromContext};
 
 use commands::{search_album, get_album, get_tracklist, search_tag, get_collection, get_collection2};
 
-register_routes! {
+#[derive(Clone)]
+struct MyContext {
+    config: AppConfig,
+}
+
+register_routes!{ MyContext => {
     ["album", ":name"] => search_album,
     ["album", ":name", "get"] => get_album,
     ["album", ":name", "tracks"] => get_tracklist,
     ["tag", ":name"] => search_tag,
     ["collection", ":id"] => get_collection,
     ["collection2", ":name"] => get_collection2,
-}
+}}
 
 fn prepare_debug(config: &AppConfig) {
     let level = if config.debug { "debug" } else { "info" };
@@ -57,7 +62,9 @@ fn main() {
     let mut ctx = CmdContext {
         args: HashMap::new(),
         flags: HashMap::new(),
-        config: config,
+        state: MyContext {
+            config: config
+        }
     };
 
     if !route_and_dispatch(&path, &mut ctx) {
