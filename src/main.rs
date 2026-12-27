@@ -31,6 +31,7 @@ register_routes!{ MyContext => {
 
 define_args! {
     pub Name => ":name";
+    pub Id: u32 => ":id";
 }
 
 fn prepare_debug(config: &AppConfig) {

@@ -87,10 +87,10 @@ macro_rules! register_routes {
 #[macro_export]
 macro_rules! define_args {
     ($(
-        $vis:vis $name:ident => $key:expr;
+        $vis:vis $name:ident $(: $ty:ty)? => $key:expr;
     )+) => {
         $(
-            define_args!(@one $vis $name => $key);
+            define_args!(@one $vis $name $(: $ty)? => $key);
         )+
     };
 
@@ -101,6 +101,21 @@ macro_rules! define_args {
         impl<C> FromContext<C> for $name {
             fn extract(ctx: &CmdContext<C>) -> Self {
                 Self(ctx.args.get($key).cloned().unwrap_or_default())
+            }
+        }
+    };
+
+    (@one $vis:vis $name:ident : $ty:ty => $key:expr) => {
+        $vis struct $name(pub $ty);
+
+        impl<C> FromContext<C> for $name {
+            fn extract(ctx: &CmdContext<C>) -> Self {
+                Self(
+                    ctx.args
+                    .get($key)
+                    .and_then(|s| s.parse::<$ty>().ok())
+                    .unwrap_or_default(),
+                )
             }
         }
     };
