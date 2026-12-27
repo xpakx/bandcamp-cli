@@ -62,6 +62,7 @@ impl FromContext<MyContext> for DebugFlag {
     }
 }
 
+
 fn xdg_config_path() -> Option<PathBuf> {
     if let Ok(xdg) = env::var("XDG_CONFIG_HOME") {
         if !xdg.is_empty() {
@@ -73,6 +74,14 @@ fn xdg_config_path() -> Option<PathBuf> {
         .map(|home| PathBuf::from(home).join(".config/bandcamp/config.json"))
 }
 
+fn default_config() -> AppConfig {
+    AppConfig {
+        music_dir: String::from("."),
+        debug: false,
+        credentials: None 
+    }
+}
+
 pub fn load_config() -> AppConfig {
     let local_path = Path::new("config.json");
     let path = if local_path.exists() {
@@ -80,14 +89,14 @@ pub fn load_config() -> AppConfig {
     } else if let Some(xdg_path) = xdg_config_path() {
         xdg_path
     } else {
-        return AppConfig { music_dir: String::from("."), debug: false, credentials: None };
+        return default_config();
     };
 
     let Ok(raw) = fs::read_to_string(path) else {
-        return AppConfig { music_dir: String::from("."), debug: false, credentials: None };
+        return default_config();
     };
     let Ok(config) = serde_json::from_str::<AppConfigJson>(&raw) else {
-        return AppConfig { music_dir: String::from("."), debug: false, credentials: None };
+        return default_config();
     };
     AppConfig::from(config)
 }
