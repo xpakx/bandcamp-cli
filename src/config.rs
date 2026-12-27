@@ -74,6 +74,18 @@ fn xdg_config_path() -> Option<PathBuf> {
         .map(|home| PathBuf::from(home).join(".config/bandcamp/config.json"))
 }
 
+#[allow(dead_code)]
+fn xdg_data_dir() -> Option<PathBuf> {
+    if let Ok(xdg) = env::var("XDG_DATA_HOME") {
+        if !xdg.is_empty() {
+            return Some(PathBuf::from(xdg).join("bandcamp"));
+        }
+    }
+    env::var("HOME")
+        .ok()
+        .map(|home| PathBuf::from(home).join(".local/share/bandcamp"))
+}
+
 fn default_config() -> AppConfig {
     AppConfig {
         music_dir: String::from("."),
