@@ -2,6 +2,7 @@ use reqwest::blocking::Client;
 use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, error::Error};
 use scraper::{Html, Selector};
+use tracing::debug;
 
 use crate::{MyContext, context::{CmdContext, FromContext}};
 
@@ -312,10 +313,10 @@ pub fn extract_collection(username: &str) -> Result<(), Box<dyn Error>> {
     else {
         return Ok(());
     };
-    // println!("{raw_json:?}");
+    debug!("{raw_json:?}");
 
     let data: CollectionData = serde_json::from_str(raw_json).unwrap();
-    // println!("{data:?}");
+    debug!("{data:?}");
 
     for album in data.item_cache.collection.values() {
         match album {

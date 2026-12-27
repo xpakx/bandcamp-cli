@@ -3,6 +3,7 @@ use std::{collections::HashMap, error::Error};
 use serde::Deserialize;
 use scraper::{Html, Selector};
 use std::fs;
+use tracing::debug;
 
 use crate::downloader::{download_image, download_mp3};
 
@@ -135,7 +136,7 @@ fn extract_data_embed_json(html: &str) -> Result<Option<AlbumDataEmbed>, serde_j
         return Ok(None);
     };
 
-    // println!("{raw_json}");
+    debug!("{raw_json}");
 
     serde_json::from_str(raw_json).map(Some)
 }
