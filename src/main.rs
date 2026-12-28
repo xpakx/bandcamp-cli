@@ -32,6 +32,7 @@ register_routes!{ MyContext => {
 define_args! {
     pub Name => ":name";
     pub Id: u32 => ":id";
+    pub DashedName: String => ":name", |n: &str| n.replace(' ', "-");
 }
 
 fn prepare_debug(config: &AppConfig) {
