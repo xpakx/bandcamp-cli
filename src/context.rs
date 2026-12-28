@@ -124,8 +124,26 @@ macro_rules! define_args {
         }
     };
 
-    (@one $vis:vis $name:ident : $ty:ty => $key:expr, $parse:expr) => {
+    (@one $(#[$meta:meta])* $vis:vis $name:ident : $ty:ty => $key:expr, $parse:expr) => {
+        $(#[$meta])*
         $vis struct $name(pub $ty);
+
+        impl<C> FromContext<C> for $name {
+            fn extract(ctx: &CmdContext<C>) -> Self {
+                Self(
+                    ctx.args
+                    .get($key)
+                    .map(|s| ($parse)(s.as_str()))
+                    .unwrap_or_default(),
+                )
+            }
+        }
+    };
+
+
+    (@one $(#[$meta:meta])* $vis:vis $name:ident => $key:expr, $parse:expr) => {
+        $(#[$meta])*
+        $vis struct $name(pub String);
 
         impl<C> FromContext<C> for $name {
             fn extract(ctx: &CmdContext<C>) -> Self {
