@@ -101,7 +101,7 @@ pub fn search_tag(DashedName(name): DashedName) {
 }
 
 pub fn get_collection(Id(id): Id) {
-    _ = get_bandcamp_collection(id);
+    _ = get_bandcamp_collection(id, "1791669720:3257994375:a::");
 }
 
 

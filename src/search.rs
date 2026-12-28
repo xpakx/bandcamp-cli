@@ -186,7 +186,7 @@ pub fn search_bandcamp_tag(tag: &str) -> Result<(), Box<dyn Error>> {
 struct CollectionRequest<'a> {
     count: u32,
     fan_id: u32,
-    older_than_token: Option<&'a str>,
+    older_than_token: &'a str,
 }
 
 
@@ -216,7 +216,7 @@ struct CollectionResponse {
     last_token: Option<String>,
 }
 
-pub fn get_bandcamp_collection(fan_id: u32) -> Result<(), Box<dyn Error>> {
+pub fn get_bandcamp_collection(fan_id: u32, last_token: &str) -> Result<(), Box<dyn Error>> {
     let url = "https://bandcamp.com/api/fancollection/1/collection_items";
     let client = Client::builder()
         .user_agent("Mozilla/5.0")
@@ -225,7 +225,7 @@ pub fn get_bandcamp_collection(fan_id: u32) -> Result<(), Box<dyn Error>> {
     let payload = CollectionRequest{
         count: 20,
         fan_id: fan_id,
-        older_than_token: Some("1791669720:3257994375:a::") // TODO
+        older_than_token: last_token,
     };
 
 
@@ -288,7 +288,7 @@ pub struct CollectionData {
 
 pub fn extract_collection(username: &str) -> Result<(), Box<dyn Error>> {
     let url = format!("https://bandcamp.com/{username}");
-   let client = Client::builder()
+    let client = Client::builder()
         .user_agent("Mozilla/5.0")
         .build()?;
 
@@ -310,20 +310,20 @@ pub fn extract_collection(username: &str) -> Result<(), Box<dyn Error>> {
         .attr("data-blob")
         .map(str::trim)
         .filter(|s| !s.is_empty())
-    else {
-        return Ok(());
-    };
-    debug!("{raw_json:?}");
+        else {
+            return Ok(());
+        };
+        debug!("{raw_json:?}");
 
-    let data: CollectionData = serde_json::from_str(raw_json).unwrap();
-    debug!("{data:?}");
+        let data: CollectionData = serde_json::from_str(raw_json).unwrap();
+        debug!("{data:?}");
 
-    for album in data.item_cache.collection.values() {
-        match album {
-            CollectionSiteResult::Album {band_name, item_title, ..} => println!("{} - {}", band_name, item_title),
-            _ => ()
+        for album in data.item_cache.collection.values() {
+            match album {
+                CollectionSiteResult::Album {band_name, item_title, ..} => println!("{} - {}", band_name, item_title),
+                _ => ()
+            }
         }
-    }
 
-    Ok(())
+        Ok(())
 }
