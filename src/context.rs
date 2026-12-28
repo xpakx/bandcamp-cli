@@ -84,18 +84,23 @@ macro_rules! register_routes {
     };
 }
 
+
+
+// TODO: transforms
 #[macro_export]
 macro_rules! define_args {
     ($(
+        $(#[$meta:meta])*
         $vis:vis $name:ident $(: $ty:ty)? => $key:expr;
     )+) => {
         $(
-            define_args!(@one $vis $name $(: $ty)? => $key);
+            define_args!(@one $(#[$meta])* $vis $name $(: $ty)? => $key);
         )+
     };
 
 
-    (@one $vis:vis $name:ident => $key:expr) => {
+    (@one $(#[$meta:meta])* $vis:vis $name:ident => $key:expr) => {
+        $(#[$meta])*
         $vis struct $name(pub String);
 
         impl<C> FromContext<C> for $name {
@@ -105,7 +110,8 @@ macro_rules! define_args {
         }
     };
 
-    (@one $vis:vis $name:ident : $ty:ty => $key:expr) => {
+    (@one $(#[$meta:meta])* $vis:vis $name:ident : $ty:ty => $key:expr) => {
+        $(#[$meta])*
         $vis struct $name(pub $ty);
 
         impl<C> FromContext<C> for $name {
